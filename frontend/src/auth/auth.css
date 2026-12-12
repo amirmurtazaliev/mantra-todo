@@ -1,0 +1,14 @@
+.auth-main {
+  max-width: 370px;
+  padding-block: clamp(44px, 12vh, 152px) 44px;
+}
+.auth-main h1 { margin-bottom: 34px; font-size: clamp(29px, 6vw, 36px); text-align: center; }
+.auth-form { display: grid; gap: 20px; }
+.auth-form .field-control { font-size: 16px; min-height: 48px; }
+.password-field { position: relative; }
+.password-field input { padding-right: 50px; }
+.password-field button { position: absolute; top: 50%; translate: 0 -50%; right: 4px; }
+.auth-hint { margin-top: 6px; color: var(--muted); font-size: 13px; }
+.auth-form .field-error { margin: 0; }
+.auth-form .auth-submit { min-height: 48px; font-size: 15px; margin-top: 6px; }
+.auth-switch { margin-top: 24px; text-align: center; color: var(--muted); }
