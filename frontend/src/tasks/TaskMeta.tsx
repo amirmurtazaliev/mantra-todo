@@ -10,7 +10,7 @@ function Sprite({ index, modifier }: { index: number; modifier: string }) {
   return <i className={"art-icon " + modifier} style={{ "--sprite": index } as CSSProperties} aria-hidden="true" />;
 }
 
-export function Tag({ label }: { label: string }) {
+function Tag({ label }: { label: string }) {
   return <span className="tool-tag">
     {Object.hasOwn(toolMarks, label) && <Sprite index={toolMarks[label]} modifier="tag-icon" />}{label}
   </span>;

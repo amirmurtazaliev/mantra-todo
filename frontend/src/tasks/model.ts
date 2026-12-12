@@ -8,7 +8,6 @@ export type Status = (typeof columns)[number]["id"];
 export type Priority = "" | "low" | "medium" | "high";
 
 export const priorities: Record<Priority, string> = { "": "None", low: "Low", medium: "Medium", high: "High" };
-export const tools = ["Figma", "Framer"] as const;
 export const legacyLabels: Record<string, string> = { work: "Work", personal: "Personal", home: "Home" };
 
 export type TaskInput = {

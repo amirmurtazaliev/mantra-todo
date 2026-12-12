@@ -8,10 +8,10 @@ import { Icon } from "../ui/Icon";
 const examples: CardData[] = [
   { id: "train", title: "Book the Friday train", status: "not-started", priority: "medium", tags: [] },
   { id: "plants", title: "Water the plants", status: "not-started", priority: "low", tags: [] },
-  { id: "homepage", title: "Review homepage", status: "in-progress", priority: "high", tags: ["Figma"] },
+  { id: "homepage", title: "Review homepage", status: "in-progress", priority: "high", tags: [] },
   { id: "notes", title: "Write meeting notes", status: "in-progress", priority: "medium", tags: [] },
   { id: "bill", title: "Pay the electricity bill", status: "completed", priority: "high", tags: [] },
-  { id: "portfolio", title: "Update portfolio", status: "completed", priority: "low", tags: ["Framer"] },
+  { id: "portfolio", title: "Update portfolio", status: "completed", priority: "low", tags: [] },
 ];
 
 const nextStatus: Record<Status, Status> = {

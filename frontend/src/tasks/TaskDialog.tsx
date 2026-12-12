@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Icon } from "../ui/Icon";
-import { Tag } from "./TaskMeta";
 import "./editor.css";
-import { columns, priorities, tools, type Priority, type Status, type Task, type TaskInput } from "./model";
+import { columns, priorities, type Priority, type Status, type Task, type TaskInput } from "./model";
 
 type Props = {
   task: Task | null;
@@ -18,7 +17,6 @@ export function TaskDialog({ task, status, busy, error, onSave, onClose, onDelet
   const [title, setTitle] = useState(task?.title ?? "");
   const [current, setCurrent] = useState(status);
   const [priority, setPriority] = useState<Priority>(task?.priority ?? "");
-  const [tags, setTags] = useState(task?.tags ?? []);
   const [invalid, setInvalid] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -41,7 +39,7 @@ export function TaskDialog({ task, status, busy, error, onSave, onClose, onDelet
       input.current?.focus();
       return;
     }
-    onSave({ title: value, status: destination, priority, tags });
+    onSave({ title: value, status: destination, priority, tags: task?.tags ?? [] });
   }
 
   return <dialog className="editor" ref={dialog} aria-labelledby="editor-heading" onCancel={(event) => {
@@ -76,14 +74,6 @@ export function TaskDialog({ task, status, busy, error, onSave, onClose, onDelet
           </select>
         </div>
       </div>
-      <fieldset className="tool-fields" disabled={busy}>
-        <legend className="field-label">Tools</legend>
-        {tools.map((label) => <label key={label}>
-          <input type="checkbox" checked={tags.includes(label)}
-            onChange={(event) => setTags(event.target.checked ? [...tags, label] : tags.filter((tag) => tag !== label))} />
-          <Tag label={label} />
-        </label>)}
-      </fieldset>
       {task && <div className="editor-task-actions">
         <button type="button" className="secondary-button" disabled={busy}
           onClick={() => submit(null, completed ? "in-progress" : "completed")}>{completed ? "Reopen task" : "Mark complete"}</button>
