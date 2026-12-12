@@ -10,7 +10,15 @@
 
 ## Быстрый запуск
 
-Нужны Docker и Docker Compose. Выполните в корне проекта команду
+Нужны Docker и Docker Compose. При первом запуске из корня проекта создайте локальный `.env` со случайным паролем. Команда работает в PowerShell и Bash и откажется перезаписывать существующий файл.
+
+```sh
+docker run --rm -v "${PWD}:/work" -w /work python:3.13-slim python -c "import secrets; print('POSTGRES_PASSWORD=' + secrets.token_hex(32), file=open('.env', 'x'))"
+```
+
+Если том PostgreSQL уже существует, используйте текущий пароль роли `todo` в `.env`. Для смены пароля сначала измените его в самой базе. Замена файла не меняет пароль в существующем томе.
+
+Запустите сервисы
 
 ```sh
 docker compose up --build -d --wait
@@ -33,7 +41,7 @@ docker compose up --build -d --wait
 
 ## Разработка в PowerShell
 
-Используйте Python 3.12+ и Node.js 22. Команды рассчитаны на запуск из корня проекта с настройками по умолчанию.
+Используйте Python 3.12+ и Node.js 22. Команды рассчитаны на запуск из корня проекта с файлом `.env` из предыдущего раздела.
 
 ```powershell
 docker compose up -d --wait db
@@ -46,14 +54,14 @@ npm.cmd --prefix frontend ci
 
 Во втором терминале выполните `npm.cmd --prefix frontend run dev` и откройте [Vite](http://127.0.0.1:5173/). Запросы к `/api` проксируются на порт 8000. Другой адрес API задаётся через `MANTRA_API_TARGET`.
 
-При необходимости скопируйте [.env.example](.env.example) в `.env`. Для локального Python настройте `DATABASE_URL`. Compose собирает строку подключения внутри сети контейнеров из `POSTGRES_PASSWORD`.
+Параметры описаны в [.env.example](.env.example). Для отдельной базы локальный Python принимает `DATABASE_URL`. В Compose оба сервиса используют `POSTGRES_PASSWORD`. Не публикуйте `.env` и вывод `docker compose config` с подставленными значениями.
 
 ## Проверки
 
-Для тестов нужна отдельная база разработки с правом создавать схемы. Ниже используется локальный контейнер с демонстрационными настройками. Без переменной `TODO_TEST_DATABASE_URL` интеграционные тесты пропускаются.
+Для тестов нужна отдельная база разработки с правом создавать схемы. Значение `local` использует пароль из `.env` для локального контейнера. Для отдельной тестовой базы передайте её URL через менеджер секретов. Без переменной `TODO_TEST_DATABASE_URL` интеграционные тесты пропускаются.
 
 ```powershell
-$env:TODO_TEST_DATABASE_URL = "postgresql+psycopg://todo:todo_dev_password@127.0.0.1:55439/todo"
+$env:TODO_TEST_DATABASE_URL = "local"
 .\.venv\Scripts\python.exe -m pytest -q backend/tests
 npm.cmd --prefix frontend run build
 npm.cmd --prefix frontend audit

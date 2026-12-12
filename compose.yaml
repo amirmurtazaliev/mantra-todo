@@ -4,7 +4,7 @@ services:
     environment:
       POSTGRES_DB: todo
       POSTGRES_USER: todo
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-todo_dev_password}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
     ports:
       - "127.0.0.1:55439:5432"
     volumes:
@@ -18,7 +18,9 @@ services:
   app:
     build: .
     environment:
-      DATABASE_URL: postgresql+psycopg://todo:${POSTGRES_PASSWORD:-todo_dev_password}@db:5432/todo
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_HOST: db
+      POSTGRES_PORT: "5432"
       SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-false}
       APP_ORIGIN: ${APP_ORIGIN:-}
     depends_on:

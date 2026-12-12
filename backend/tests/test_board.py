@@ -1,4 +1,5 @@
 import os
+import secrets
 from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -14,7 +15,7 @@ from sqlalchemy.orm import Session
 from app.db import get_session
 from app.main import app
 
-PASSWORD = "a local test password"
+PASSWORD = secrets.token_urlsafe(24)
 
 
 @pytest.fixture
@@ -22,13 +23,19 @@ def client() -> Iterator[TestClient]:
     url = os.getenv("TODO_TEST_DATABASE_URL")
     if not url:
         pytest.skip("Set TODO_TEST_DATABASE_URL to run the PostgreSQL integration tests")
+    if url == "local":
+        from app.config import settings
+
+        if settings.database_override or settings.postgres_host != "127.0.0.1":
+            pytest.fail("Use an explicit TODO_TEST_DATABASE_URL for a custom database")
+        url = settings.database_url
 
     schema = "test_" + uuid4().hex
-    admin = create_engine(url)
+    admin = create_engine(url, hide_parameters=True)
     with admin.begin() as connection:
         connection.exec_driver_sql(f"CREATE SCHEMA {schema}")
 
-    test_engine = create_engine(url, connect_args={"options": f"-csearch_path={schema}"})
+    test_engine = create_engine(url, hide_parameters=True, connect_args={"options": f"-csearch_path={schema}"})
 
     def test_session():
         with Session(test_engine) as session:
