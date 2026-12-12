@@ -1,6 +1,9 @@
 services:
   db:
     image: postgres:17-alpine
+    restart: unless-stopped
+    logging:
+      driver: local
     environment:
       POSTGRES_DB: todo
       POSTGRES_USER: todo
@@ -10,13 +13,16 @@ services:
     volumes:
       - postgres-data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD", "pg_isready", "-U", "todo", "-d", "todo"]
+      test: ["CMD-SHELL", "PGPASSWORD=\"$$POSTGRES_PASSWORD\" psql -w -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\" -c 'SELECT 1' > /dev/null"]
       interval: 3s
       timeout: 3s
       retries: 20
 
   app:
     build: .
+    restart: unless-stopped
+    logging:
+      driver: local
     environment:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
       POSTGRES_HOST: db
