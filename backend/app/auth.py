@@ -56,7 +56,7 @@ def open_session(session: Session, account_id: UUID, previous_token: str | None)
 def set_cookie(response: Response, token: str) -> None:
     response.set_cookie(
         COOKIE, token, max_age=int(SESSION_LIFETIME.total_seconds()),
-        httponly=True, secure=settings.session_cookie_secure, samesite="strict",
+        httponly=True, secure=settings.secure_cookie, samesite="strict",
     )
 
 
@@ -122,4 +122,4 @@ def logout(response: Response, session: Database, token: SessionCookie = None) -
     if token:
         with session.begin():
             session.execute(delete(LoginSession).where(LoginSession.token_hash == digest(token)))
-    response.delete_cookie(COOKIE, httponly=True, secure=settings.session_cookie_secure, samesite="strict")
+    response.delete_cookie(COOKIE, httponly=True, secure=settings.secure_cookie, samesite="strict")

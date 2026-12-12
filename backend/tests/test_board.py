@@ -161,3 +161,17 @@ def test_cross_origin_mutations_are_rejected(member: TestClient):
     assert member.post("/api/tasks", json={"title": "Injected"}, headers=remote).status_code == 403
     assert member.post("/api/auth/logout", headers=remote).status_code == 403
     assert member.get("/api/tasks").json() == {"tasks": []}
+
+
+def test_https_session_and_browser_headers(client: TestClient, monkeypatch):
+    from app.config import settings
+
+    monkeypatch.setattr(settings, "app_origin", "https://board.example.com")
+    monkeypatch.setattr(settings, "session_cookie_secure", False)
+    response = register(client, "secure@example.com")
+    assert response.status_code == 201
+    assert "Secure" in response.headers["set-cookie"]
+    assert response.headers["cache-control"] == "no-store"
+    page = client.get("/board")
+    assert "frame-ancestors 'none'" in page.headers["content-security-policy"]
+    assert page.headers["x-content-type-options"] == "nosniff"

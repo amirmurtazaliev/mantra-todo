@@ -13,5 +13,9 @@ class Settings(BaseSettings):
     session_cookie_secure: bool = False
     app_origin: str | None = None
 
+    @property
+    def secure_cookie(self) -> bool:
+        return self.session_cookie_secure or (self.app_origin or "").lower().startswith("https://")
+
 
 settings = Settings()

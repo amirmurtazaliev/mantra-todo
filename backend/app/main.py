@@ -17,15 +17,18 @@ app.include_router(auth_router)
 
 @app.middleware("http")
 async def protect_api(request: Request, call_next):
-    if not request.url.path.startswith("/api/"):
-        return await call_next(request)
-    if request.method not in ("GET", "HEAD", "OPTIONS"):
+    api = request.url.path.startswith("/api/")
+    if api and request.method not in ("GET", "HEAD", "OPTIONS"):
         origin = request.headers.get("origin")
         allowed_origin = (settings.app_origin or str(request.base_url)).rstrip("/")
         if (origin is not None and origin != allowed_origin) or request.headers.get("sec-fetch-site") in ("cross-site", "same-site"):
-            return JSONResponse(status_code=403, content={"detail": "This request must come from the app."})
+            return JSONResponse(status_code=403, content={"detail": "This request must come from the app."},
+                                headers={"Cache-Control": "no-store"})
     response = await call_next(request)
-    response.headers["Cache-Control"] = "no-store"
+    if api:
+        response.headers["Cache-Control"] = "no-store"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["Content-Security-Policy"] = "frame-ancestors 'none'; object-src 'none'; base-uri 'none'"
     return response
 
 
